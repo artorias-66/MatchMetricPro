@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MatchMetric Pro — Sign In</title>
+<link rel="stylesheet" href="/css/design-system.css"/>
+<link rel="stylesheet" href="/css/responsive.css"/>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+  .auth-wrap { width:100%; max-width:440px; }
+
+  .auth-logo { display:flex; align-items:center; justify-content:center; gap:10px; text-decoration:none; margin-bottom:40px; }
+  .auth-logo-icon { width:42px; height:42px; background:linear-gradient(135deg,#6366f1,#818cf8); border-radius:12px; display:flex; align-items:center; justify-content:center; }
+  .auth-logo-text { font-family:var(--font-display); font-weight:800; font-size:1.25rem; background:linear-gradient(to right,#fff,#94a3b8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+  .auth-card { border-radius:var(--r-2xl); padding:40px; }
+
+  .auth-tabs { display:flex; background:rgba(255,255,255,0.04); border-radius:var(--r-lg); padding:4px; margin-bottom:32px; }
+  .auth-tab  { flex:1; padding:10px; text-align:center; border-radius:var(--r-md); font-size:0.875rem; font-weight:600; cursor:pointer; color:var(--text-muted); transition:all 0.2s; border:none; background:none; }
+  .auth-tab.active { background:rgba(99,102,241,0.15); color:var(--indigo); }
+
+  .auth-form { display:none; }
+  .auth-form.active { display:flex; flex-direction:column; gap:18px; }
+
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  .form-label { font-size:0.8rem; font-weight:600; color:var(--text-secondary); }
+
+  .password-wrap { position:relative; }
+  .password-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-muted); cursor:pointer; padding:0; display:flex; }
+
+  .form-hint { font-size:0.75rem; color:var(--text-muted); }
+
+  .divider { display:flex; align-items:center; gap:12px; color:var(--text-muted); font-size:0.75rem; }
+  .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .auth-switch { text-align:center; font-size:0.8rem; color:var(--text-muted); }
+  .auth-switch a { color:var(--indigo); font-weight:600; text-decoration:none; cursor:pointer; }
+  .auth-switch a:hover { text-decoration:underline; }
+</style>
+</head>
+<body class="bg-mesh">
+
+<div class="auth-wrap animate-fade-up">
+  <a href="/" class="auth-logo">
+    <div class="auth-logo-icon"><span class="material-symbols-outlined mi" style="font-size:22px;color:white">analytics</span></div>
+    <span class="auth-logo-text">MatchMetric Pro</span>
+  </a>
+
+  <div class="auth-card glass">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login"    onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab"        id="tab-register" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- Sign In -->
+    <form class="auth-form active" id="form-login" onsubmit="handleLogin(event)">
+      <div id="login-error" class="error-banner hidden">
+        <span class="material-symbols-outlined mi" style="font-size:18px;flex-shrink:0">error</span>
+        <span id="login-error-text"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email address</label>
+        <input class="input" type="email" id="login-email" placeholder="you@example.com" required autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <div class="password-wrap">
+          <input class="input" type="password" id="login-password" placeholder="Your password" required autocomplete="current-password"/>
+          <button type="button" class="password-toggle" onclick="togglePwd('login-password', this)">
+            <span class="material-symbols-outlined mi" style="font-size:18px">visibility</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" type="submit" id="btn-login" style="width:100%;padding:14px;margin-top:4px">
+        <span id="login-btn-text">Sign In</span>
+        <span id="login-spinner" class="spinner hidden" style="width:16px;height:16px;border-width:2px;color:var(--indigo-deep)"></span>
+      </button>
+
+      <div class="auth-switch">Don't have an account? <a onclick="switchTab('register')">Create one free</a></div>
+    </form>
+
+    <!-- Register -->
+    <form class="auth-form" id="form-register" onsubmit="handleRegister(event)">
+      <div id="reg-error" class="error-banner hidden">
+        <span class="material-symbols-outlined mi" style="font-size:18px;flex-shrink:0">error</span>
+        <span id="reg-error-text"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Full name</label>
+        <input class="input" type="text" id="reg-name" placeholder="Jane Doe" required autocomplete="name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-email">Email address</label>
+        <input class="input" type="email" id="reg-email" placeholder="you@example.com" required autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password</label>
+        <div class="password-wrap">
+          <input class="input" type="password" id="reg-password" placeholder="Min. 8 characters" required autocomplete="new-password" minlength="8"/>
+          <button type="button" class="password-toggle" onclick="togglePwd('reg-password', this)">
+            <span class="material-symbols-outlined mi" style="font-size:18px">visibility</span>
+          </button>
+        </div>
+        <span class="form-hint">At least 8 characters</span>
+      </div>
+
+      <button class="btn btn-primary" type="submit" id="btn-reg" style="width:100%;padding:14px;margin-top:4px">
+        <span id="reg-btn-text">Create Account</span>
+        <span id="reg-spinner" class="spinner hidden" style="width:16px;height:16px;border-width:2px;color:var(--indigo-deep)"></span>
+      </button>
+
+      <div class="auth-switch">Already have an account? <a onclick="switchTab('login')">Sign in</a></div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/app.js"></script>
+<script>
+  // Read ?tab= param on load
+  const urlTab = new URLSearchParams(location.search).get('tab');
+  if (urlTab === 'register') switchTab('register');
+
+  // Only redirect if user navigated here while already logged in.
+  // Use a try/catch so 401 doesn't pollute the console.
+  (async () => {
+    try {
+      const r = await fetch('/api/auth/me', { credentials: 'include' });
+      if (r.ok) { const d = await r.json(); if (d?.user) location.href = '/dashboard.html'; }
+    } catch { /* not logged in — stay on page */ }
+  })();
+
+  function switchTab(tab) {
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    document.getElementById('form-login').classList.toggle('active', tab === 'login');
+    document.getElementById('form-register').classList.toggle('active', tab === 'register');
+  }
+
+  function togglePwd(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    const icon = btn.querySelector('.mi');
+    if (inp.type === 'password') { inp.type = 'text'; icon.textContent = 'visibility_off'; }
+    else { inp.type = 'password'; icon.textContent = 'visibility'; }
+  }
+
+  function setLoading(prefix, loading) {
+    document.getElementById(`btn-${prefix}`).disabled = loading;
+    document.getElementById(`${prefix}-btn-text`).style.display = loading ? 'none' : '';
+    document.getElementById(`${prefix}-spinner`).classList.toggle('hidden', !loading);
+  }
+  function showError(prefix, msg) {
+    document.getElementById(`${prefix}-error`).classList.remove('hidden');
+    document.getElementById(`${prefix}-error-text`).textContent = msg;
+  }
+  function hideError(prefix) {
+    document.getElementById(`${prefix}-error`).classList.add('hidden');
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    hideError('login');
+    setLoading('login', true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email:    document.getElementById('login-email').value,
+          password: document.getElementById('login-password').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showError('login', data.error); return; }
+      MM.showToast('Welcome back!', 'success');
+      setTimeout(() => window.location.href = '/dashboard.html', 500);
+    } catch { showError('login', 'Network error — please try again'); }
+    finally  { setLoading('login', false); }
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    hideError('reg');
+    const pw = document.getElementById('reg-password').value;
+    if (pw.length < 8) { showError('reg', 'Password must be at least 8 characters'); return; }
+    setLoading('reg', true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name:     document.getElementById('reg-name').value,
+          email:    document.getElementById('reg-email').value,
+          password: pw,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showError('reg', data.error); return; }
+      MM.showToast('Account created! Welcome 🎉', 'success');
+      setTimeout(() => window.location.href = '/dashboard.html', 600);
+    } catch { showError('reg', 'Network error — please try again'); }
+    finally  { setLoading('reg', false); }
+  }
+</script>
+</body>
+</html>

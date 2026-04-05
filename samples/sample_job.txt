@@ -1,0 +1,35 @@
+Software Engineer – Backend (Node.js)
+Acme Technologies | Bangalore, India | Full-time
+
+About the Role:
+We are looking for a passionate Backend Engineer to join our fast-paced product team and help scale our core platform serving millions of users. You will own critical backend services, collaborate with cross-functional teams, and ship features end-to-end.
+
+Responsibilities:
+- Design, build, and maintain high-performance REST and GraphQL APIs using Node.js
+- Work closely with frontend engineers, DevOps, and product managers
+- Architect scalable microservices and event-driven systems
+- Write clean, testable code with high test coverage (unit + integration)
+- Participate in code reviews and maintain engineering standards
+- Optimize database queries and improve system performance
+- Contribute to architecture discussions and technical documentation
+
+Required Skills & Qualifications:
+- 2+ years of backend development experience
+- Strong proficiency in Node.js and Express.js
+- Solid understanding of REST API design principles
+- Experience with PostgreSQL or MySQL (schema design, indexing, query optimization)
+- Familiarity with Git, CI/CD pipelines, and agile workflows
+- Good understanding of data structures and algorithms
+
+Preferred / Nice-to-Have:
+- Experience with TypeScript
+- Familiarity with message queues (Kafka, RabbitMQ, or Redis Pub/Sub)
+- Knowledge of Docker and container orchestration (Kubernetes)
+- Experience with AWS services (EC2, S3, Lambda, RDS)
+- Prior experience at a startup or high-growth environment
+- Contributions to open-source projects
+
+What We Offer:
+- Competitive salary + equity
+- Remote-friendly culture
+- Opportunity to work on challenging, large-scale problems

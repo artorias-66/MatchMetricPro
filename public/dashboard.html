@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MatchMetric Pro — Dashboard</title>
+<link rel="stylesheet" href="/css/design-system.css"/>
+<link rel="stylesheet" href="/css/responsive.css"/>
+<style>
+  .page { display:flex; min-height:100vh; }
+  .main { flex:1; padding:24px 32px 60px; margin-left:260px; padding-top:96px; }
+  .two-col { display:grid; grid-template-columns:5fr 7fr; gap:32px; max-width:1400px; margin:0 auto; }
+
+  @media (max-width: 1100px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; gap: 20px; }
+    .score-verdict-grid { flex-direction: column !important; }
+    .skills-grid { grid-template-columns: 1fr !important; }
+    .gap-count-num { font-size: 1.5rem; }
+    .upload-zone { padding: 40px 20px; }
+    .jd-textarea { height: 160px; }
+    .idle-card { padding: 48px 24px; min-height: 280px; }
+  }
+
+  /* Upload zone */
+  .upload-zone {
+    border:2px dashed rgba(255,255,255,0.08); border-radius:var(--r-2xl);
+    padding:60px 32px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; cursor:pointer; transition:all 0.3s; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color:rgba(99,102,241,0.4); background:rgba(99,102,241,0.03);
+  }
+  .upload-zone.has-file { border-color:rgba(16,185,129,0.35); }
+  .upload-icon-ring {
+    width:80px; height:80px; border-radius:var(--r-xl);
+    background:var(--indigo-dim); border:1px solid rgba(99,102,241,0.2);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:20px; transition:all 0.4s;
+    font-size:36px; color:var(--indigo);
+  }
+  .upload-zone:hover .upload-icon-ring { transform:scale(1.08) rotate(3deg); box-shadow:0 0 32px rgba(99,102,241,0.2); }
+  .upload-zone.has-file .upload-icon-ring { background:var(--emerald-dim); border-color:rgba(16,185,129,0.25); color:var(--emerald); }
+
+  /* JD card */
+  .jd-card { border-radius:var(--r-2xl); padding:28px; }
+  .jd-textarea {
+    width:100%; height:220px; resize:none; background:rgba(4,10,24,0.8);
+    border:1px solid var(--border); border-radius:var(--r-lg);
+    padding:16px; color:var(--text-primary); font-family:var(--font-body);
+    font-size:0.875rem; outline:none; transition:all 0.2s;
+  }
+  .jd-textarea::placeholder { color:var(--text-muted); }
+  .jd-textarea:focus { border-color:rgba(99,102,241,0.4); box-shadow:0 0 0 3px rgba(99,102,241,0.08); }
+
+  /* Score ring card */
+  .score-card { border-radius:var(--r-2xl); padding:40px; display:flex; flex-direction:column; align-items:center; position:relative; overflow:hidden; }
+  .score-glow { animation:pulseGlow 4s ease-in-out infinite; }
+  .score-num  { font-family:var(--font-display); font-size:3.5rem; font-weight:800; color:white; line-height:1; }
+  .score-pct  { font-size:1.5rem; color:var(--indigo); }
+  .score-sub  { font-size:0.65rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); margin-top:6px; }
+
+  /* Verdict card */
+  .verdict-card { border-radius:var(--r-2xl); padding:28px; border-left:4px solid var(--indigo-deep); }
+
+  /* Skills chips row */
+  .skills-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .skills-box  { border-radius:var(--r-2xl); padding:24px; }
+
+  /* Action plan */
+  .plan-card { border-radius:var(--r-2xl); padding:28px; position:relative; over flow:hidden; }
+  .plan-timeline { display:flex; flex-direction:column; gap:28px; position:relative; }
+  .plan-timeline::before { content:''; position:absolute; left:19px; top:8px; bottom:8px; width:1px; background:linear-gradient(to bottom, var(--border-indigo), transparent); }
+  .plan-item { display:flex; gap:20px; cursor:pointer; }
+  .plan-dot  { width:40px; height:40px; border-radius:var(--r-md); background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--indigo); transition:all 0.25s; z-index:1; font-size:18px; }
+  .plan-item:hover .plan-dot { border-color:var(--border-indigo); box-shadow:0 0 16px rgba(99,102,241,0.3); }
+  .plan-title { font-size:0.875rem; font-weight:700; color:white; margin-bottom:4px; }
+  .plan-desc  { font-size:0.8rem; color:var(--text-secondary); line-height:1.6; }
+  .plan-meta  { font-size:0.72rem; color:var(--indigo); font-weight:600; margin-top:4px; }
+
+  /* Gap summary */
+  .gap-counts { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+  .gap-count  { border-radius:var(--r-lg); padding:16px; text-align:center; }
+  .gap-count-num { font-family:var(--font-display); font-size:2rem; font-weight:800; line-height:1; }
+  .gap-count-label { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-top:4px; }
+
+  /* Idle placeholder */
+  .idle-card { border-radius:var(--r-2xl); padding:80px 48px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:420px; }
+  #results-section { display:none; }
+  #results-section.visible { display:flex; flex-direction:column; gap:20px; }
+</style>
+</head>
+<body class="bg-mesh">
+
+<!-- Loading overlay -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="glass" style="border-radius:var(--r-2xl);padding:48px;display:flex;flex-direction:column;align-items:center;gap:24px;max-width:340px;width:90%">
+    <div style="position:relative;width:72px;height:72px">
+      <svg style="width:100%;height:100%;animation:spin 1.2s linear infinite" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="30" fill="transparent" stroke="rgba(99,102,241,0.15)" stroke-width="5"/>
+        <circle cx="36" cy="36" r="30" fill="transparent" stroke="url(#ld)" stroke-dasharray="188" stroke-dashoffset="141" stroke-linecap="round" stroke-width="5" transform="rotate(-90 36 36)"/>
+        <defs><linearGradient id="ld" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>
+      </svg>
+      <span class="material-symbols-outlined mi" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--indigo)">psychology</span>
+    </div>
+    <div style="text-align:center">
+      <p style="font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:white">Analyzing Your Profile</p>
+      <p id="loading-step" style="font-size:0.8rem;color:var(--text-muted);margin-top:6px">Initializing engine...</p>
+    </div>
+    <div style="width:100%;background:rgba(255,255,255,0.05);border-radius:4px;height:3px;overflow:hidden">
+      <div id="loading-bar" style="height:100%;background:linear-gradient(to right,var(--indigo-deep),var(--indigo));border-radius:4px;width:0%;transition:width 0.5s ease"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-engine">
+    <div class="sidebar-engine-head">
+      <div class="sidebar-engine-icon"><span class="material-symbols-outlined mi">psychology</span></div>
+      <div>
+        <div class="sidebar-engine-title">Engine 2.4</div>
+        <div class="sidebar-engine-sub">Active &amp; Learning</div>
+      </div>
+    </div>
+    <div class="sidebar-engine-bar"><div class="sidebar-engine-fill"></div></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/dashboard.html" class="sidebar-link active"><span class="material-symbols-outlined mi">grid_view</span>Overview</a>
+    <a href="/history.html"   class="sidebar-link"><span class="material-symbols-outlined mi">history</span>History</a>
+    <a href="/settings.html"  class="sidebar-link"><span class="material-symbols-outlined mi">tune</span>Settings</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebar-avatar">?</div>
+      <div>
+        <div class="sidebar-user-name"  id="sidebar-name">Loading...</div>
+        <div class="sidebar-user-email" id="sidebar-email"></div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" style="width:100%;gap:8px" onclick="MM.logout()">
+      <span class="material-symbols-outlined mi" style="font-size:18px">logout</span>Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- Top Nav -->
+<nav class="topnav">
+  <a href="/dashboard.html" class="topnav-logo">
+    <div class="topnav-logo-icon"><span class="material-symbols-outlined mi" style="font-size:20px">analytics</span></div>
+    <span class="topnav-logo-text">MatchMetric Pro</span>
+  </a>
+  <div class="topnav-links">
+    <a href="/dashboard.html" class="topnav-link active">Dashboard</a>
+    <a href="/history.html"   class="topnav-link">History</a>
+    <a href="/settings.html"  class="topnav-link">Settings</a>
+  </div>
+  <div class="topnav-actions">
+    <button id="btn-download" class="btn btn-ghost" style="padding:8px 16px" disabled onclick="downloadReport()">
+      <span class="material-symbols-outlined mi" style="font-size:16px">download</span>Download
+    </button>
+    <button id="btn-analyze" class="btn btn-primary" style="padding:8px 20px" onclick="runAnalysis()">
+      <span class="material-symbols-outlined mi" style="font-size:16px">bolt</span>Analyze Now
+    </button>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+  <div class="two-col">
+
+    <!-- LEFT: Input -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="section-header">
+          <div class="section-header-bar" style="background:var(--indigo-deep)"></div>
+          <h2 class="section-header-title">Source Input</h2>
+        </div>
+        <span class="chip chip-indigo">Step 01</span>
+      </div>
+
+      <!-- Upload zone -->
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <div class="upload-icon-ring" id="upload-icon"><span class="material-symbols-outlined mi">cloud_upload</span></div>
+        <p id="upload-title" style="font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:white">Import your Resume</p>
+        <p id="upload-sub" style="font-size:0.8rem;color:var(--text-muted);margin-top:6px">PDF, DOCX supported · Max 10MB</p>
+        <button class="btn btn-ghost" style="margin-top:20px;pointer-events:none;padding:10px 22px">Browse Local Files</button>
+        <input type="file" id="file-input" accept=".pdf,.doc,.docx,.txt" style="display:none"/>
+      </div>
+
+      <!-- Job Description -->
+      <div class="jd-card glass">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <label style="font-size:0.875rem;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px">
+            <span class="material-symbols-outlined mi" style="font-size:18px;color:var(--indigo)">description</span>Job Description
+          </label>
+          <span style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted)">Target Context</span>
+        </div>
+        <div style="position:relative">
+          <textarea class="jd-textarea" id="jd-input" placeholder="Paste the target job description here to initiate precision alignment..."></textarea>
+          <div style="position:absolute;bottom:12px;right:12px;display:flex;align-items:center;gap:6px">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--emerald);animation:pulseGlow 2s infinite"></div>
+            <span style="font-size:0.65rem;font-weight:700;color:var(--text-muted);letter-spacing:0.1em">AI READY</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted)">
+          <span>Rec. 200+ characters</span>
+          <span id="char-count">0 / 5000</span>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-banner hidden" id="error-banner">
+        <span class="material-symbols-outlined mi" style="font-size:18px;flex-shrink:0">error</span>
+        <span id="error-text"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="section-header">
+          <div class="section-header-bar" style="background:var(--emerald)"></div>
+          <h2 class="section-header-title">Intelligence Dashboard</h2>
+        </div>
+        <span id="status-badge" class="chip chip-muted">Awaiting Input</span>
+      </div>
+
+      <!-- Idle state -->
+      <div class="idle-card glass" id="idle-card">
+        <div style="width:80px;height:80px;border-radius:var(--r-xl);background:rgba(255,255,255,0.03);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:24px">
+          <span class="material-symbols-outlined mi" style="font-size:40px;color:var(--text-muted)">insights</span>
+        </div>
+        <p style="font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:white">Ready to Analyze</p>
+        <p style="font-size:0.875rem;color:var(--text-muted);margin-top:10px;max-width:300px">Upload your resume and paste a job description, then click <span style="color:var(--indigo);font-weight:600">Analyze Now</span> to get your intelligence report.</p>
+      </div>
+
+      <!-- Results -->
+      <div id="results-section">
+        <!-- Score + Verdict -->
+        <div class="score-verdict-grid" style="display:flex;gap:20px">
+          <div class="score-card glass">
+            <div style="position:relative;width:160px;height:160px" class="score-glow">
+              <svg width="160" height="160" viewBox="0 0 160 160">
+                <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>
+                <circle class="score-ring-track" cx="80" cy="80" r="68" stroke-width="7"/>
+                <circle class="score-ring-fill" id="score-ring" cx="80" cy="80" r="68" stroke-width="7" stroke-dasharray="427.26" stroke-dashoffset="427.26"/>
+              </svg>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span class="score-num"><span id="score-num">0</span><span class="score-pct">%</span></span>
+                <span class="score-sub">Match Index</span>
+              </div>
+            </div>
+            <div style="margin-top:24px;text-align:center">
+              <span id="score-label" class="chip chip-muted">—</span>
+            </div>
+          </div>
+
+          <div class="verdict-card glass">
+            <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--indigo);margin-bottom:12px">System Recommendation</div>
+            <h3 id="verdict-title" style="font-family:var(--font-display);font-weight:800;font-size:1.3rem;color:white;margin-bottom:12px">—</h3>
+            <p id="verdict-text" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.7"></p>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+              <span id="risk-badge" class="chip chip-muted">—</span>
+              <span class="material-symbols-outlined mi" style="font-size:18px;color:rgba(99,102,241,0.4)">info</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill chips -->
+        <div class="skills-grid">
+          <div class="skills-box glass">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-secondary)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--emerald);display:inline-block"></span>Matched Capabilities
+            </div>
+            <div id="matched-chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+          </div>
+          <div class="skills-box glass">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-secondary)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--rose);display:inline-block"></span>Knowledge Gaps
+            </div>
+            <div id="missing-chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+          </div>
+        </div>
+
+        <!-- Gap summary -->
+        <div class="glass" style="border-radius:var(--r-2xl);padding:24px">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-secondary);margin-bottom:16px;display:flex;align-items:center;gap:8px">
+            <span class="material-symbols-outlined mi" style="font-size:16px;color:var(--indigo)">analytics</span>Gap Analysis
+          </div>
+          <div class="gap-counts">
+            <div class="gap-count" style="background:var(--rose-dim);border:1px solid rgba(244,63,94,0.1)">
+              <div class="gap-count-num" style="color:var(--rose)" id="critical-count">0</div>
+              <div class="gap-count-label" style="color:rgba(244,63,94,0.6)">Critical</div>
+            </div>
+            <div class="gap-count" style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.1)">
+              <div class="gap-count-num" style="color:var(--amber)" id="moderate-count">0</div>
+              <div class="gap-count-label" style="color:rgba(245,158,11,0.6)">Moderate</div>
+            </div>
+            <div class="gap-count" style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.12)">
+              <div class="gap-count-num" style="color:var(--blue)" id="minor-count">0</div>
+              <div class="gap-count-label" style="color:rgba(59,130,246,0.5)">Minor</div>
+            </div>
+          </div>
+          <p id="gap-summary" style="font-size:0.825rem;color:var(--text-secondary);line-height:1.7;border-top:1px solid var(--border);padding-top:16px"></p>
+        </div>
+
+        <!-- Action plan -->
+        <div class="plan-card glass">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px">
+            <span class="material-symbols-outlined mi" style="color:var(--indigo)">auto_fix_high</span>
+            <span style="font-weight:700;color:white">Optimization Action Plan</span>
+          </div>
+          <div class="plan-timeline" id="plan-container"></div>
+          <button class="btn btn-indigo" style="width:100%;margin-top:28px;padding:14px" onclick="MM.showToast('AI optimization applied! ✨ Update your resume with the suggestions above.','success')">
+            <span class="material-symbols-outlined mi">magic_button</span>Apply AI-Powered Optimizations
+          </button>
+        </div>
+
+        <!-- Final verdict -->
+        <div class="glass" style="border-radius:var(--r-2xl);padding:24px;background:linear-gradient(135deg,rgba(99,102,241,0.05),transparent);border-color:rgba(99,102,241,0.12)">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span class="material-symbols-outlined mi" style="color:var(--indigo);font-size:18px">flag</span>
+            <span style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--indigo)">Career Coach Verdict</span>
+          </div>
+          <p id="final-verdict" style="font-size:0.875rem;color:var(--text-secondary);line-height:1.7"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Mobile bottom nav -->
+<nav class="mobile-nav">
+  <a href="/dashboard.html" class="mobile-nav-link active">
+    <span class="material-symbols-outlined mi">grid_view</span>Home
+  </a>
+  <a href="#" class="mobile-nav-link" onclick="event.preventDefault();runAnalysis()" style="color:var(--indigo)">
+    <span class="material-symbols-outlined mi">bolt</span>Analyze
+  </a>
+  <a href="/history.html" class="mobile-nav-link">
+    <span class="material-symbols-outlined mi">history</span>History
+  </a>
+  <a href="/settings.html" class="mobile-nav-link">
+    <span class="material-symbols-outlined mi">tune</span>Settings
+  </a>
+</nav>
+
+<div id="toast-container"></div>
+<script src="/js/app.js"></script>
+<script>
+let selectedFile = null, lastResult = null;
+
+// ── Boot ─────────────────────────────────────────────────
+(async () => {
+  const user = await MM.requireLogin('/auth.html');
+  if (!user) return;
+  MM.populateSidebar(user);
+})();
+
+// ── File handling ─────────────────────────────────────────
+document.getElementById('file-input').addEventListener('change', e => {
+  const f = e.target.files[0]; if (f) setFile(f);
+});
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0]; if (f) setFile(f);
+});
+function setFile(f) {
+  selectedFile = f;
+  document.getElementById('upload-title').textContent = f.name;
+  document.getElementById('upload-sub').textContent   = `${(f.size/1024).toFixed(1)} KB · Click to change`;
+  const icon = document.getElementById('upload-icon');
+  icon.innerHTML = '<span class="material-symbols-outlined mi">check_circle</span>';
+  zone.classList.add('has-file');
+}
+
+// ── Char counter ──────────────────────────────────────────
+document.getElementById('jd-input').addEventListener('input', function() {
+  if (this.value.length > 5000) this.value = this.value.slice(0,5000);
+  document.getElementById('char-count').textContent = `${this.value.length} / 5000`;
+});
+
+// ── Analysis ──────────────────────────────────────────────
+async function runAnalysis() {
+  document.getElementById('error-banner').classList.add('hidden');
+  if (!selectedFile) return showErr('Please upload your resume (PDF or text file).');
+  const jd = document.getElementById('jd-input').value.trim();
+  if (jd.length < 50) return showErr('Please paste a job description (at least 50 characters).');
+
+  showLoading(); setStep('Step 1/5 — Parsing resume…', 20);
+
+  try {
+    const fd = new FormData();
+    fd.append('resume', selectedFile);
+    fd.append('jobDescription', jd);
+
+    await sleep(600); setStep('Step 2/5 — Parsing job description…', 40);
+    const res = await fetch('/api/analyze', { method:'POST', body:fd });
+    setStep('Step 3/5 — Scoring match…', 60);
+    await sleep(300);
+    setStep('Step 4/5 — Analyzing gaps…', 80);
+    if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error(e.error||'Server error'); }
+    setStep('Step 5/5 — Generating recommendations…', 95);
+    const data = await res.json();
+    lastResult = data;
+    await sleep(200);
+    hideLoading();
+    renderResults(data);
+    document.getElementById('btn-download').disabled = false;
+    if (data.meta?.analysisId) MM.showToast('Analysis saved to your history ✓', 'success');
+    else MM.showToast('Analysis complete!', 'success');
+  } catch(err) {
+    hideLoading(); showErr(err.message);
+  }
+}
+
+function renderResults(data) {
+  const { match, gaps, recommendations } = data;
+  document.getElementById('idle-card').style.display = 'none';
+  const rs = document.getElementById('results-section');
+  rs.classList.add('visible');
+
+  const badge = document.getElementById('status-badge');
+  badge.className = 'chip chip-green';
+  badge.textContent = 'Real-time Analysis';
+
+  // Score ring animation
+  const score = match.match_score ?? 0;
+  const circ = 427.26;
+  const ring = document.getElementById('score-ring');
+  ring.style.stroke = MM.scoreColor(score);
+  ring.style.strokeDashoffset = circ;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ring.style.strokeDashoffset = circ - (score/100)*circ;
+  }));
+  animCount('score-num', 0, score, 1400);
+
+  const slabel = document.getElementById('score-label');
+  slabel.textContent = MM.scoreLabel(score);
+  slabel.className = score>=75?'chip chip-green':score>=50?'chip chip-amber':'chip chip-red';
+
+  // Verdict
+  document.getElementById('verdict-title').textContent = score>=75?'Priority Candidate':score>=50?'Competitive Profile':'Needs Development';
+  document.getElementById('verdict-text').textContent  = gaps?.short_summary ?? '';
+
+  const rb = document.getElementById('risk-badge');
+  rb.textContent = gaps?.risk_assessment ?? '—';
+  const risk = gaps?.risk_assessment ?? '';
+  rb.className = risk.includes('High')?'chip chip-red':risk.includes('Low')?'chip chip-green':'chip chip-amber';
+
+  // Chips
+  renderChips('matched-chips', match.matched_skills,  'chip-green');
+  renderChips('missing-chips', match.missing_skills,  'chip-red');
+
+  // Gap counts
+  document.getElementById('critical-count').textContent = gaps?.critical_gaps?.length ?? 0;
+  document.getElementById('moderate-count').textContent = gaps?.moderate_gaps?.length ?? 0;
+  document.getElementById('minor-count').textContent    = gaps?.minor_gaps?.length ?? 0;
+  document.getElementById('gap-summary').textContent    = gaps?.short_summary ?? '';
+
+  // Action plan
+  const icons = { high:'bolt', medium:'add_task', low:'school' };
+  const pc = document.getElementById('plan-container');
+  pc.innerHTML = '';
+  (recommendations?.action_plan ?? []).slice(0,5).forEach(item => {
+    const div = document.createElement('div'); div.className = 'plan-item';
+    div.innerHTML = `
+      <div class="plan-dot"><span class="material-symbols-outlined mi" style="font-size:18px">${icons[item.priority]||'bolt'}</span></div>
+      <div>
+        <div class="plan-title">${esc(item.task.split('.')[0])}</div>
+        <div class="plan-desc">${esc(item.task)}</div>
+        ${item.estimated_time?`<div class="plan-meta">⏱ ${esc(item.estimated_time)}</div>`:''}
+      </div>`;
+    pc.appendChild(div);
+  });
+
+  document.getElementById('final-verdict').textContent = recommendations?.final_verdict ?? '';
+  rs.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function renderChips(id, items, cls) {
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  if (!items?.length) { el.innerHTML = '<span style="font-size:0.775rem;color:var(--text-muted);font-style:italic">None</span>'; return; }
+  items.forEach(s => {
+    const c = document.createElement('span');
+    c.className = `chip ${cls}`; c.textContent = s;
+    el.appendChild(c);
+  });
+}
+
+function downloadReport() {
+  if (!lastResult) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(lastResult,null,2)],{type:'application/json'}));
+  a.download = `matchmetric_${Date.now()}.json`; a.click();
+}
+
+// ── Helpers ───────────────────────────────────────────────
+function showLoading() { document.getElementById('loading-overlay').classList.remove('hidden'); document.getElementById('btn-analyze').disabled=true; }
+function hideLoading() { document.getElementById('loading-overlay').classList.add('hidden');    document.getElementById('btn-analyze').disabled=false; }
+function setStep(txt, pct) { document.getElementById('loading-step').textContent=txt; document.getElementById('loading-bar').style.width=pct+'%'; }
+function showErr(msg) { document.getElementById('error-banner').classList.remove('hidden'); document.getElementById('error-text').textContent=msg; }
+function sleep(ms)  { return new Promise(r=>setTimeout(r,ms)); }
+function esc(s) { return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function animCount(id,from,to,dur) {
+  const el=document.getElementById(id), s=performance.now();
+  (function step(now){
+    const p=Math.min((now-s)/dur,1), e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+e*(to-from));
+    p<1&&requestAnimationFrame(step);
+  })(s);
+}
+</script>
+</body>
+</html>

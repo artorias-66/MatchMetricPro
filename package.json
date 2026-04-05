@@ -1,0 +1,32 @@
+{
+  "name": "matchmetric-pro",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "parse:resume": "node src/index.js parse-resume",
+    "parse:job": "node src/index.js parse-job",
+    "parse:resume:sample": "node src/index.js parse-resume samples/sample_resume.txt",
+    "parse:job:sample": "node src/index.js parse-job samples/sample_job.txt",
+    "match": "node src/index.js match",
+    "match:sample": "node src/index.js match samples/sample_resume.txt samples/sample_job.txt",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
+    "groq-sdk": "^1.1.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.1.1",
+    "pdf-parse": "^1.1.1",
+    "pg": "^8.20.0"
+  }
+}

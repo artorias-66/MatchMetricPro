@@ -1,0 +1,39 @@
+Jane Doe
+jane.doe@email.com | github.com/janedoe | linkedin.com/in/janedoe | +1-555-0199
+
+SUMMARY
+Full-stack developer with 3 years of experience building scalable web applications using React, Node, and PostgreSQL. Passionate about clean code and developer tooling.
+
+SKILLS
+JavaScript, TypeScript, React.js, Next.js, Node, Express, REST APIs, GraphQL, PostgreSQL, MongoDB, Redis, Docker, AWS (EC2, S3, Lambda), Git, CI/CD, Jest, Webpack
+
+EXPERIENCE
+
+Software Engineer — Acme Corp (Jan 2022 – Present)
+- Built a real-time dashboard using React and WebSockets serving 50k+ daily active users
+- Designed and maintained REST APIs in Express backed by Postgres, reducing latency by 30%
+- Migrated legacy monolith to microservices architecture deployed on AWS ECS
+- Wrote Jest unit and integration tests achieving 85% code coverage
+
+Junior Developer — StartupXYZ (Jun 2020 – Dec 2021)
+- Developed customer-facing features in ReactJS with Redux for state management
+- Integrated Stripe payments and SendGrid email notifications
+- Maintained MongoDB Atlas database and wrote aggregation pipelines
+
+PROJECTS
+
+PortfolioOS (Personal)
+Tech: Next.js, TypeScript, Tailwind CSS, Framer Motion, Vercel
+A personal portfolio website styled as a desktop OS interface with draggable windows, animations, and a terminal emulator. Deployed on Vercel with 99.9% uptime.
+
+TaskFlow (Team Project)
+Tech: React, Node.js, Socket.io, PostgreSQL, Docker, Railway
+A real-time collaborative task management app with drag-and-drop boards, live cursors, and role-based access control. Used by 200+ beta users.
+
+EDUCATION
+B.Sc. Computer Science — State University of New York, 2020
+
+ACHIEVEMENTS
+- Winner, HackNYC 2021 Hackathon (Best Developer Tool)
+- Open-source contributor: merged 5 PRs into the Express.js repository
+- Speaker at NodeConf EU 2023: "Scaling Node.js APIs to 1M Requests/day"
