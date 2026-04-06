@@ -8,20 +8,11 @@
 <link rel="stylesheet" href="/css/responsive.css"/>
 <style>
   .page { display:flex; min-height:100vh; }
-  .main { flex:1; padding:24px 32px 60px; margin-left:260px; padding-top:96px; }
-  .two-col { display:grid; grid-template-columns:5fr 7fr; gap:32px; max-width:1400px; margin:0 auto; }
+  .main { flex:1; padding:24px 32px 60px; margin-left:260px; padding-top:96px; min-width:0; }
+  .two-col { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:32px; max-width:1400px; margin:0 auto; }
 
   @media (max-width: 1100px) {
     .two-col { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 768px) {
-    .two-col { grid-template-columns: 1fr; gap: 20px; }
-    .score-verdict-grid { flex-direction: column !important; }
-    .skills-grid { grid-template-columns: 1fr !important; }
-    .gap-count-num { font-size: 1.5rem; }
-    .upload-zone { padding: 40px 20px; }
-    .jd-textarea { height: 160px; }
-    .idle-card { padding: 48px 24px; min-height: 280px; }
   }
 
   /* Upload zone */
@@ -57,21 +48,38 @@
   .jd-textarea:focus { border-color:rgba(99,102,241,0.4); box-shadow:0 0 0 3px rgba(99,102,241,0.08); }
 
   /* Score ring card */
-  .score-card { border-radius:var(--r-2xl); padding:40px; display:flex; flex-direction:column; align-items:center; position:relative; overflow:hidden; }
+  .score-verdict-grid {
+    display:grid;
+    grid-template-columns:minmax(250px,300px) minmax(0,1fr);
+    gap:20px;
+    align-items:stretch;
+  }
+  .score-card {
+    border-radius:var(--r-2xl);
+    padding:32px 24px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+    min-height:260px;
+    min-width:0;
+  }
   .score-glow { animation:pulseGlow 4s ease-in-out infinite; }
   .score-num  { font-family:var(--font-display); font-size:3.5rem; font-weight:800; color:white; line-height:1; }
   .score-pct  { font-size:1.5rem; color:var(--indigo); }
   .score-sub  { font-size:0.65rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); margin-top:6px; }
 
   /* Verdict card */
-  .verdict-card { border-radius:var(--r-2xl); padding:28px; border-left:4px solid var(--indigo-deep); }
+  .verdict-card { border-radius:var(--r-2xl); padding:28px; border-left:4px solid var(--indigo-deep); min-width:0; }
 
   /* Skills chips row */
   .skills-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
   .skills-box  { border-radius:var(--r-2xl); padding:24px; }
 
   /* Action plan */
-  .plan-card { border-radius:var(--r-2xl); padding:28px; position:relative; over flow:hidden; }
+  .plan-card { border-radius:var(--r-2xl); padding:28px; position:relative; overflow:hidden; }
   .plan-timeline { display:flex; flex-direction:column; gap:28px; position:relative; }
   .plan-timeline::before { content:''; position:absolute; left:19px; top:8px; bottom:8px; width:1px; background:linear-gradient(to bottom, var(--border-indigo), transparent); }
   .plan-item { display:flex; gap:20px; cursor:pointer; }
@@ -91,6 +99,91 @@
   .idle-card { border-radius:var(--r-2xl); padding:80px 48px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:420px; }
   #results-section { display:none; }
   #results-section.visible { display:flex; flex-direction:column; gap:20px; }
+
+  .opt-backdrop {
+    position:fixed; inset:0; z-index:210;
+    background:rgba(0,0,0,0.45);
+    backdrop-filter:blur(3px);
+    display:none;
+  }
+  .opt-backdrop.open { display:block; }
+
+  .opt-drawer {
+    position:fixed;
+    top:0;
+    right:0;
+    bottom:0;
+    width:min(720px, 94vw);
+    z-index:220;
+    background:linear-gradient(180deg, rgba(8,14,29,0.98), rgba(7,12,26,0.98));
+    border-left:1px solid var(--border);
+    box-shadow:-30px 0 80px rgba(0,0,0,0.45);
+    transform:translateX(100%);
+    transition:transform 0.32s cubic-bezier(0.16,1,0.3,1);
+    display:flex;
+    flex-direction:column;
+  }
+  .opt-drawer.open { transform:translateX(0); }
+  .opt-header { padding:24px; border-bottom:1px solid var(--border); }
+  .opt-body { flex:1; overflow:auto; padding:20px 24px; display:flex; flex-direction:column; gap:16px; }
+  .opt-footer { border-top:1px solid var(--border); padding:14px 24px; display:flex; gap:10px; flex-wrap:wrap; }
+  .opt-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  .opt-tab {
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--border);
+    color:var(--text-secondary);
+    border-radius:var(--r-full);
+    padding:7px 12px;
+    font-size:0.72rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    cursor:pointer;
+  }
+  .opt-tab.active { color:white; border-color:var(--border-indigo); background:rgba(99,102,241,0.14); }
+  .opt-pane { display:none; }
+  .opt-pane.active { display:block; }
+  .opt-item {
+    border:1px solid var(--border);
+    border-radius:var(--r-lg);
+    padding:14px;
+    background:rgba(15,23,42,0.55);
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+  }
+  .opt-item + .opt-item { margin-top:10px; }
+  .opt-item.done { border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.06); }
+  .opt-item input { margin-top:3px; accent-color:var(--emerald); }
+  .opt-item-title { font-size:0.9rem; font-weight:700; color:white; line-height:1.4; }
+  .opt-item-meta { font-size:0.74rem; color:var(--text-secondary); margin-top:5px; }
+  .opt-progress-wrap { margin-top:14px; }
+  .opt-progress-track { width:100%; height:8px; border-radius:999px; background:rgba(255,255,255,0.06); overflow:hidden; }
+  .opt-progress-fill { height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, var(--indigo-deep), var(--emerald)); transition:width 0.3s ease; }
+
+  @media (max-width: 768px) {
+    .opt-drawer { width:100%; border-left:none; }
+    .opt-header, .opt-body, .opt-footer { padding-left:16px; padding-right:16px; }
+  }
+
+  @media (max-width: 1100px) {
+    .score-verdict-grid { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); }
+  }
+
+  @media (max-width: 900px) {
+    .score-verdict-grid { grid-template-columns: 1fr; }
+    .score-card { min-height: 240px; }
+  }
+
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; gap: 20px; }
+    .skills-grid { grid-template-columns: 1fr !important; }
+    .gap-count-num { font-size: 1.5rem; }
+    .upload-zone { padding: 40px 20px; }
+    .jd-textarea { height: 160px; }
+    .idle-card { padding: 48px 24px; min-height: 280px; }
+    .gap-counts { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body class="bg-mesh">
@@ -243,7 +336,7 @@
       <!-- Results -->
       <div id="results-section">
         <!-- Score + Verdict -->
-        <div class="score-verdict-grid" style="display:flex;gap:20px">
+        <div class="score-verdict-grid">
           <div class="score-card glass">
             <div style="position:relative;width:160px;height:160px" class="score-glow">
               <svg width="160" height="160" viewBox="0 0 160 160">
@@ -317,7 +410,7 @@
             <span style="font-weight:700;color:white">Optimization Action Plan</span>
           </div>
           <div class="plan-timeline" id="plan-container"></div>
-          <button class="btn btn-indigo" style="width:100%;margin-top:28px;padding:14px" onclick="MM.showToast('AI optimization applied! ✨ Update your resume with the suggestions above.','success')">
+          <button class="btn btn-indigo" style="width:100%;margin-top:28px;padding:14px" onclick="openOptimizationDrawer()">
             <span class="material-symbols-outlined mi">magic_button</span>Apply AI-Powered Optimizations
           </button>
         </div>
@@ -351,10 +444,60 @@
   </a>
 </nav>
 
+<div class="opt-backdrop" id="opt-backdrop" onclick="closeOptimizationDrawer()"></div>
+<aside class="opt-drawer" id="opt-drawer" aria-label="Optimization Drawer">
+  <div class="opt-header">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+      <div>
+        <div style="font-family:var(--font-display);font-weight:800;font-size:1.15rem;color:white">Optimization Studio</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px">Turn recommendations into execution-ready outputs.</div>
+      </div>
+      <button class="btn btn-ghost" style="padding:8px" onclick="closeOptimizationDrawer()">
+        <span class="material-symbols-outlined mi">close</span>
+      </button>
+    </div>
+
+    <div class="opt-progress-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+        <span id="opt-progress-text" class="chip chip-muted">0% Complete</span>
+        <span id="opt-edge-chip" class="chip chip-indigo">Edge Factor 0</span>
+      </div>
+      <div class="opt-progress-track"><div class="opt-progress-fill" id="opt-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="opt-body">
+    <div class="opt-tabs">
+      <button class="opt-tab active" id="opt-tab-resume" onclick="switchOptimizationTab('resume')">Resume Fixes</button>
+      <button class="opt-tab" id="opt-tab-project" onclick="switchOptimizationTab('project')">Project Proof</button>
+      <button class="opt-tab" id="opt-tab-plan" onclick="switchOptimizationTab('plan')">14-Day Plan</button>
+    </div>
+
+    <div class="opt-pane active" id="opt-pane-resume"></div>
+    <div class="opt-pane" id="opt-pane-project"></div>
+    <div class="opt-pane" id="opt-pane-plan"></div>
+  </div>
+
+  <div class="opt-footer">
+    <button class="btn btn-ghost" onclick="copyOptimizationTab()">
+      <span class="material-symbols-outlined mi" style="font-size:16px">content_copy</span>Copy Tab
+    </button>
+    <button class="btn btn-ghost" onclick="exportOptimizationPack()">
+      <span class="material-symbols-outlined mi" style="font-size:16px">description</span>Export Pack
+    </button>
+    <button class="btn btn-indigo" onclick="saveOptimizationState(true)">
+      <span class="material-symbols-outlined mi" style="font-size:16px">save</span>Save Progress
+    </button>
+  </div>
+</aside>
+
 <div id="toast-container"></div>
 <script src="/js/app.js"></script>
 <script>
 let selectedFile = null, lastResult = null;
+let optimizationModel = null;
+let optimizationTab = 'resume';
+let optimizationSaveTimer = null;
 
 // ── Boot ─────────────────────────────────────────────────
 (async () => {
@@ -484,6 +627,7 @@ function renderResults(data) {
   });
 
   document.getElementById('final-verdict').textContent = recommendations?.final_verdict ?? '';
+  initOptimization(data);
   rs.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
@@ -503,6 +647,307 @@ function downloadReport() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(lastResult,null,2)],{type:'application/json'}));
   a.download = `matchmetric_${Date.now()}.json`; a.click();
+}
+
+function itemId(prefix, text, idx) {
+  const slug = String(text ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 36) || 'item';
+  return `${prefix}-${idx}-${slug}`;
+}
+
+function optimizationStorageKey() {
+  const analysisId = lastResult?.meta?.analysisId;
+  if (analysisId) return `mm_opt_${analysisId}`;
+  const role = (lastResult?.meta?.role ?? 'role').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
+  return `mm_opt_anon_${role}`;
+}
+
+function loadStoredOptimization() {
+  try {
+    const raw = localStorage.getItem(optimizationStorageKey());
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function initOptimization(data) {
+  const rec = data?.recommendations ?? {};
+  const persisted = loadStoredOptimization();
+  const savedChecklist = persisted?.checklist && typeof persisted.checklist === 'object'
+    ? persisted.checklist
+    : {};
+
+  optimizationModel = {
+    checklist: savedChecklist,
+    resumeFixes: (rec.resume_improvements ?? []).map((text, idx) => ({
+      id: itemId('resume', text, idx),
+      text,
+    })),
+    projectProofs: (rec.project_suggestions ?? []).map((text, idx) => ({
+      id: itemId('project', text, idx),
+      text,
+    })),
+    actionPlan: (rec.action_plan ?? []).map((item, idx) => ({
+      id: itemId('plan', item.task, idx),
+      priority: item.priority ?? 'medium',
+      task: item.task ?? '',
+      estimated_time: item.estimated_time ?? 'Varies',
+      resources: Array.isArray(item.resources) ? item.resources : [],
+    })),
+    updatedAt: new Date().toISOString(),
+  };
+
+  renderOptimizationDrawer();
+}
+
+function allOptimizationItems() {
+  if (!optimizationModel) return [];
+  return [
+    ...optimizationModel.resumeFixes,
+    ...optimizationModel.projectProofs,
+    ...optimizationModel.actionPlan,
+  ];
+}
+
+function calcProgress() {
+  const items = allOptimizationItems();
+  const total = items.length;
+  const done = items.filter(item => optimizationModel.checklist[item.id]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return { total, done, pct };
+}
+
+function calcEdgeFactor() {
+  if (!optimizationModel) return 0;
+  const planWeights = { high: 3, medium: 2, low: 1 };
+  let score = 0;
+  let max = 0;
+
+  optimizationModel.actionPlan.forEach(item => {
+    const w = planWeights[item.priority] ?? 1;
+    max += w;
+    if (optimizationModel.checklist[item.id]) score += w;
+  });
+
+  optimizationModel.resumeFixes.forEach(item => {
+    max += 1;
+    if (optimizationModel.checklist[item.id]) score += 1;
+  });
+
+  optimizationModel.projectProofs.forEach(item => {
+    max += 2;
+    if (optimizationModel.checklist[item.id]) score += 2;
+  });
+
+  return max ? Math.round((score / max) * 100) : 0;
+}
+
+function switchOptimizationTab(tab) {
+  optimizationTab = tab;
+  renderOptimizationDrawer();
+}
+
+function renderOptimizationDrawer() {
+  if (!optimizationModel) return;
+
+  const tabs = ['resume', 'project', 'plan'];
+  tabs.forEach(tab => {
+    const tabEl = document.getElementById(`opt-tab-${tab}`);
+    const paneEl = document.getElementById(`opt-pane-${tab}`);
+    const active = tab === optimizationTab;
+    tabEl.classList.toggle('active', active);
+    paneEl.classList.toggle('active', active);
+  });
+
+  const progress = calcProgress();
+  const edge = calcEdgeFactor();
+  document.getElementById('opt-progress-text').textContent = `${progress.done}/${progress.total} tasks complete (${progress.pct}%)`;
+  document.getElementById('opt-edge-chip').textContent = `Edge Factor ${edge}`;
+  document.getElementById('opt-progress-fill').style.width = `${progress.pct}%`;
+
+  const resumeEl = document.getElementById('opt-pane-resume');
+  const projectEl = document.getElementById('opt-pane-project');
+  const planEl = document.getElementById('opt-pane-plan');
+
+  resumeEl.innerHTML = buildOptimizationList(
+    optimizationModel.resumeFixes,
+    'Rewrite these sections in your resume. Focus on quantified outcomes and role-relevant phrasing.',
+    item => ({ title: item.text, meta: 'Resume rewrite item' })
+  );
+
+  projectEl.innerHTML = buildOptimizationList(
+    optimizationModel.projectProofs,
+    'Use these projects as proof-of-work artifacts when applying.',
+    item => ({ title: item.text, meta: 'Portfolio evidence builder' })
+  );
+
+  planEl.innerHTML = buildOptimizationList(
+    optimizationModel.actionPlan,
+    'Execute in order. Finish high-priority tasks first for maximum shortlist impact.',
+    item => ({
+      title: item.task,
+      meta: `${(item.priority ?? 'medium').toUpperCase()} PRIORITY · ${item.estimated_time ?? 'Varies'}`,
+    })
+  );
+}
+
+function buildOptimizationList(items, intro, mapFn) {
+  if (!items.length) {
+    return `<div class="glass" style="border-radius:var(--r-lg);padding:16px;color:var(--text-secondary);font-size:0.84rem">No optimization items available for this section.</div>`;
+  }
+
+  const html = items.map(item => {
+    const done = !!optimizationModel.checklist[item.id];
+    const mapped = mapFn(item);
+    return `
+      <label class="opt-item ${done ? 'done' : ''}">
+        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleOptimizationItem('${escAttr(item.id)}', this.checked)">
+        <div>
+          <div class="opt-item-title">${esc(mapped.title)}</div>
+          <div class="opt-item-meta">${esc(mapped.meta)}</div>
+        </div>
+      </label>`;
+  }).join('');
+
+  return `
+    <div class="glass" style="border-radius:var(--r-lg);padding:14px;font-size:0.82rem;color:var(--text-secondary);margin-bottom:10px">
+      ${esc(intro)}
+    </div>
+    ${html}`;
+}
+
+function toggleOptimizationItem(id, checked) {
+  if (!optimizationModel) return;
+  optimizationModel.checklist[id] = !!checked;
+  optimizationModel.updatedAt = new Date().toISOString();
+  renderOptimizationDrawer();
+  queueOptimizationSave();
+}
+
+function queueOptimizationSave() {
+  clearTimeout(optimizationSaveTimer);
+  optimizationSaveTimer = setTimeout(() => saveOptimizationState(false), 700);
+}
+
+async function saveOptimizationState(notify = true) {
+  if (!optimizationModel) return;
+  const payload = {
+    version: 1,
+    checklist: optimizationModel.checklist,
+    updatedAt: optimizationModel.updatedAt,
+  };
+
+  try {
+    localStorage.setItem(optimizationStorageKey(), JSON.stringify(payload));
+  } catch {
+    // Ignore local storage failures and continue.
+  }
+
+  const analysisId = lastResult?.meta?.analysisId;
+  if (!analysisId) {
+    if (notify) MM.showToast('Progress saved locally on this device.', 'success');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/analyses/${analysisId}/optimization`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ optimization: payload }),
+    });
+    if (!res.ok) throw new Error('save failed');
+    if (notify) MM.showToast('Optimization progress saved to history.', 'success');
+  } catch {
+    if (notify) MM.showToast('Saved locally. Could not sync to history.', 'info');
+  }
+}
+
+function openOptimizationDrawer() {
+  if (!lastResult || !optimizationModel) {
+    MM.showToast('Run analysis first to unlock optimization studio.', 'info');
+    return;
+  }
+  renderOptimizationDrawer();
+  document.getElementById('opt-backdrop').classList.add('open');
+  document.getElementById('opt-drawer').classList.add('open');
+}
+
+function closeOptimizationDrawer() {
+  document.getElementById('opt-backdrop').classList.remove('open');
+  document.getElementById('opt-drawer').classList.remove('open');
+}
+
+async function copyOptimizationTab() {
+  const text = getOptimizationTabText();
+  if (!text) {
+    MM.showToast('Nothing to copy in this tab.', 'info');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    MM.showToast('Copied optimization content.', 'success');
+  } catch {
+    MM.showToast('Clipboard access blocked. Try export instead.', 'error');
+  }
+}
+
+function getOptimizationTabText() {
+  if (!optimizationModel) return '';
+  const list = optimizationTab === 'resume'
+    ? optimizationModel.resumeFixes
+    : optimizationTab === 'project'
+      ? optimizationModel.projectProofs
+      : optimizationModel.actionPlan;
+
+  if (!list.length) return '';
+
+  if (optimizationTab === 'plan') {
+    return list.map((item, i) => `${i + 1}. [${item.priority.toUpperCase()}] ${item.task} (${item.estimated_time})`).join('\n');
+  }
+
+  return list.map((item, i) => `${i + 1}. ${item.text}`).join('\n');
+}
+
+function exportOptimizationPack() {
+  if (!optimizationModel) {
+    MM.showToast('No optimization pack to export.', 'info');
+    return;
+  }
+
+  const lines = [];
+  lines.push('# MatchMetric Optimization Pack');
+  lines.push('');
+  lines.push(`Generated: ${new Date().toLocaleString()}`);
+  lines.push(`Role: ${lastResult?.meta?.role ?? 'Unknown role'}`);
+  lines.push(`Edge Factor: ${calcEdgeFactor()}`);
+  lines.push('');
+  lines.push('## Resume Fixes');
+  optimizationModel.resumeFixes.forEach((item, i) => lines.push(`${i + 1}. ${item.text}`));
+  lines.push('');
+  lines.push('## Project Proof');
+  optimizationModel.projectProofs.forEach((item, i) => lines.push(`${i + 1}. ${item.text}`));
+  lines.push('');
+  lines.push('## 14-Day Plan');
+  optimizationModel.actionPlan.forEach((item, i) => lines.push(`${i + 1}. [${item.priority.toUpperCase()}] ${item.task} (${item.estimated_time})`));
+
+  const md = lines.join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+  a.download = `optimization_pack_${Date.now()}.md`;
+  a.click();
+}
+
+function escAttr(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 // ── Helpers ───────────────────────────────────────────────

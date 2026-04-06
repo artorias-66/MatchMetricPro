@@ -156,6 +156,42 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+  // ── PATCH /api/analyses/:id/optimization ─────────────────────────────────
+  router.patch("/:id/optimization", async (req, res) => {
+    try {
+      const { optimization } = req.body;
+
+      if (!optimization || typeof optimization !== "object" || Array.isArray(optimization)) {
+        return res.status(400).json({ error: "Invalid optimization payload" });
+      }
+
+      const result = await query(
+        `UPDATE analyses
+         SET result_json = jsonb_set(
+           COALESCE(result_json, '{}'::jsonb),
+           '{optimization}',
+           $1::jsonb,
+           true
+         )
+         WHERE id = $2 AND user_id = $3
+         RETURNING id, result_json`,
+        [JSON.stringify(optimization), req.params.id, req.user.id]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({ error: "Analysis not found" });
+      }
+
+      return res.json({
+        id: result.rows[0].id,
+        optimization: result.rows[0].result_json?.optimization ?? null,
+      });
+    } catch (err) {
+      console.error("[analyses/optimization]", err.message);
+      return res.status(500).json({ error: "Could not save optimization progress" });
+    }
+  });
+
 // ── DELETE /api/analyses/:id ──────────────────────────────────────────────
 router.delete("/:id", async (req, res) => {
   try {

@@ -52,6 +52,9 @@
   .mobile-nav   { display: flex; }
   .topnav-links { display: none; }
   .topnav       { padding: 0 16px; height: 60px; }
+  .topnav-actions { gap: 8px; }
+  .topnav-actions .btn { padding: 8px 12px !important; font-size: 0.78rem; }
+  #btn-download { display: none !important; }
 
   /* Authenticated page mains override sizing */
   .main {
